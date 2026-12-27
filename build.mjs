@@ -9,3 +9,4 @@ fs.writeFileSync(
     ";\n" +
     fs.readFileSync("worker.mjs", "utf8"),
 );
+
