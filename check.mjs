@@ -72,3 +72,4 @@ await run("move", { id: 1, status: 2, version: 1 }, 409);
 await run("move", { id: 2, status: 2, version: 1 });
 assert.equal((await run("read")).tasks[0].status, 2);
 console.log("passed");
+
