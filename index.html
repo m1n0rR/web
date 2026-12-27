@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="uk">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Коло · Завдання</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7fb;
+      color: #202741;
+      font: 15px/1.5 system-ui;
+    }
+    header,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e5e7ef;
+      padding: 16px 4%;
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    strong:before {
+      content: "";
+      display: inline-block;
+      border: 7px solid #5945de;
+      border-right-color: #a49afa;
+      border-radius: 50%;
+      width: 14px;
+      height: 14px;
+      vertical-align: -5px;
+      margin-right: 9px;
+    }
+    main {
+      padding: 24px 4%;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      background: white;
+      border: 1px solid #dce0ea;
+      color: inherit;
+      padding: 10px 14px;
+      border-radius: 10px;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #6555df;
+    }
+    .primary {
+      background: #5945de;
+      color: white;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    h1 {
+      margin: 12px auto 12px 0;
+      font-size: 30px;
+      letter-spacing: -1px;
+    }
+    nav {
+      margin: 15px 0 30px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    section {
+      background: #eceef5;
+      border-radius: 16px;
+      padding: 12px;
+    }
+    h3 {
+      font-size: 15px;
+      margin: 5px 4px 16px;
+    }
+    h3:before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color);
+      margin-right: 8px;
+    }
+    small,
+    a {
+      color: #636d88;
+    }
+    h3 small {
+      float: right;
+    }
+    article,
+    dialog,
+    .login {
+      background: white;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid #e1e5ef;
+      box-shadow: 0 3px 7px #19264406;
+      overflow-wrap: anywhere;
+    }
+    article {
+      margin-bottom: 12px;
+    }
+    article select {
+      font-size: 13px;
+      width: 100%;
+      padding: 7px;
+      margin-top: 14px;
+    }
+    article button {
+      border: 0;
+      padding: 0;
+      color: #5945de;
+    }
+    b {
+      display: block;
+      font-size: 17px;
+      margin: 14px 0 8px;
+    }
+    p {
+      white-space: pre-wrap;
+      color: #626a81;
+    }
+    em {
+      font: 600 12px system-ui;
+      padding: 4px 8px;
+      background: #e1f7ed;
+      color: #157452;
+      border-radius: 6px;
+    }
+    .p1 {
+      background: #fff3d8;
+      color: #875800;
+    }
+    .p2 {
+      background: #ffeaeb;
+      color: #b43248;
+    }
+    .red {
+      color: #bd2845;
+    }
+    dialog,
+    .login {
+      width: min(430px, 94%);
+      padding: 26px;
+    }
+    dialog::backdrop {
+      background: #14153666;
+    }
+    .login {
+      margin: 9vh auto;
+    }
+    label {
+      display: block;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    label > * {
+      width: 100%;
+      display: block;
+      margin-top: 5px;
+    }
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+    }
+    @media (max-width: 1050px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 630px) {
+      .grid {
+        grid-template-columns: 100%;
+      }
+      nav > * {
+        flex: 1 1 100%;
+      }
+    }
+    .login {
+      border-top: 4px solid #5945de;
+      padding: 32px;
+    }
+    .login button {
+      width: 100%;
+    }
+    #err {
+      position: fixed;
+      bottom: 20px;
+      left: 5%;
+      background: #272344;
+      color: white;
+      padding: 14px;
+      border-radius: 12px;
+      z-index: 4;
+    }
+  </style>
+  <body>
+    <header><strong>Коло</strong><span id="profile"></span></header>
+    <div id="app">Завантаження…</div>
+    <dialog id="modal"></dialog>
+    <div id="err" role="alert" hidden></div>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        esc = (s) =>
+          String(s ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+      const states = ["Заплановано", "У роботі", "На перевірці", "Виконано"],
+        levels = ["Низький", "Середній", "Високий"];
+      let data, admin, timer;
+      function message(s) {
+        clearTimeout(timer);
+        const e = $("err");
+        ($("modal").open ? $("modal") : document.body).append(e);
+        e.textContent = s;
+        e.hidden = false;
+        timer = setTimeout(() => (e.hidden = true), 5000);
+      }
+      async function api(action, fields = {}) {
+        const r = await fetch("/api", {
+          method: "POST",
+          headers: { "X-Kolo": "1", "Content-Type": "application/json" },
+          body: JSON.stringify({ ...fields, action }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw Error(d.error || "Помилка запиту");
+        return d;
+      }
+      async function send(a, fields) {
+        try {
+          await api(a, fields);
+          location.reload();
+        } catch (e) {
+          message(e.message);
+        }
+      }
+      document.onsubmit = (e) => {
+        e.preventDefault();
+        send(
+          e.target.dataset.action,
+          Object.fromEntries(new FormData(e.target)),
+        );
+      };
+      const account = (a) =>
+        `<form data-action="${a}">${a === "setup" ? '<label>Одноразовий код адміністратора<input type="password" name="code" required autocomplete="off"></label>' : ""}<label>Ім’я користувача<input required maxlength="40" name="name" autocomplete="username"></label><label>Пароль · від 10 символів<input type="password" required minlength="10" maxlength="128" name="password" autocomplete="${a === "login" ? "current" : "new"}-password"></label><button class="primary">${a === "login" ? "Увійти" : a === "setup" ? "Створити адміністратора" : "Додати учасника"}</button></form>`;
+      function popup(title, html) {
+        document.body.append($("err"));
+        $("err").hidden = true;
+        $("modal").innerHTML =
+          '<button style="float:right" onclick="modal.close()">×</button><h2>' +
+          title +
+          "</h2>" +
+          html;
+        $("modal").showModal();
+      }
+      const options = (arr, v) =>
+        arr
+          .map(
+            (x, i) =>
+              `<option value="${x.id ?? i}" ${(x.id ?? i) === v ? "selected" : ""}>${esc(x.name ?? x)}</option>`,
+          )
+          .join("");
+      const today = () => new Date().toLocaleDateString("sv-SE");
+      function edit(id) {
+        const t = data.tasks.find((x) => x.id === id) || {};
+        popup(
+          id ? "Редагування" : "Нове завдання",
+          `<form data-action="save"><input type="hidden" name="id" value="${id || ""}"><input type="hidden" name="version" value="${t.version || ""}">
+ <label>Назва<input required name="title" maxlength="120" value="${esc(t.title)}"></label><label>Опис<textarea name="body" maxlength="3000">${esc(t.body)}</textarea></label>
+ <label>Виконавець<select name="owner">${options(data.users, t.owner)}</select></label><label>Термін<input type="date" name="due" required value="${t.due || today()}"></label>
+ <label>Пріоритет<select name="priority">${options(levels, t.priority ?? 1)}</select></label><label>Статус<select name="status">${options(states, t.status)}</select></label>
+ <button class="primary">Зберегти</button> ${id ? `<button class="red" type="button" onclick="if(confirm('Видалити завдання?'))send('delete',{id:${id},version:${t.version}})">Видалити</button>` : ""}</form>`,
+        );
+      }
+      const nameOf = (id) => esc(data.users.find((u) => u.id === id)?.name);
+      const late = (t) => t.status !== 3 && t.due < today();
+      function draw() {
+        const rows = data.tasks.filter(
+          (t) =>
+            (!$("person").value || t.owner == $("person").value) &&
+            (!$("rank").value || t.priority == $("rank").value) &&
+            (!$("late").checked || late(t)) &&
+            (t.title + " " + t.body)
+              .toLowerCase()
+              .includes($("search").value.trim().toLowerCase()),
+        );
+        $("grid").innerHTML = states
+          .map((s, i) => {
+            const list = rows.filter((t) => t.status === i);
+            return `<section style="--color:${["#8894ae", "#6250ec", "#ec9925", "#17a679"][i]}"><h3>${s}<small>${list.length}</small></h3>${list.map((t) => `<article><div class="line"><em class="p${t.priority}">${levels[t.priority]}</em><small>№${t.id}</small>${admin ? `<button style="margin-left:auto" onclick="edit(${t.id})">Змінити</button>` : ""}</div><b>${esc(t.title)}</b><p>${esc(t.body)}</p><div>${nameOf(t.owner)}</div><small class="${late(t) ? "red" : ""}">До ${t.due.split("-").reverse().join(".")}</small>${admin || t.owner === data.uid ? `<select aria-label="Статус" onchange="send('move',{id:${t.id},version:${t.version},status:this.value});this.value=${i}">${options(states, i)}</select>` : ""}</article>`).join("") || '<p style="text-align:center">Немає завдань</p>'}</section>`;
+          })
+          .join("");
+      }
+      async function init() {
+        data = await api("read");
+        if (!data.uid) {
+          $("app").innerHTML =
+            `<div class="login"><small>РОБОЧИЙ ПРОСТІР КОМАНДИ</small><h1>${data.setup ? "Активація Кола" : "Вхід у Коло"}</h1><p>${data.setup ? "Введи код власника та створи свій обліковий запис." : "Використай ім’я та пароль, які надав адміністратор команди."}</p>${account(data.setup ? "setup" : "login")}</div>`;
+          return;
+        }
+        admin = data.uid === 1;
+        $("profile").className = "line";
+        $("profile").innerHTML =
+          `${nameOf(data.uid)} <small>${admin ? "Адміністратор" : "Учасник"}</small> ${admin ? `<button onclick="popup('Новий учасник',account('create'))">＋ Учасник</button>` : ""}<button onclick="send('logout')">Вийти</button>`;
+        $("app").innerHTML =
+          `<main><div class="line"><h1>Дошка завдань</h1>${admin ? '<button class="primary" onclick="edit()">＋ Нове завдання</button>' : ""}</div><nav oninput="draw()"><input id="search" type="search" placeholder="Пошук завдань…"><select id="person"><option value="">Усі виконавці</option>${options(data.users)}</select><select id="rank"><option value="">Усі пріоритети</option>${options(levels)}</select><label><input type="checkbox" id="late" style="width:auto;display:inline"> Прострочені</label></nav><div class="grid" id="grid"></div></main>`;
+        draw();
+        setInterval(async () => {
+          if (document.hidden || $("modal").open) return;
+          try {
+            const d = await api("read");
+            if (d.uid !== data.uid || d.users.length !== data.users.length)
+              return location.reload();
+            if (JSON.stringify(d.tasks) !== JSON.stringify(data.tasks)) {
+              data = d;
+              draw();
+            }
+          } catch {}
+        }, 15000);
+      }
+      init().catch(() => {
+        $("app").innerHTML =
+          '<main>Не вдалося завантажити дошку. <button onclick="location.reload()">Повторити</button></main>';
+      });
+    </script>
+  </body>
+</html>
