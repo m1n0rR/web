@@ -78,3 +78,4 @@ assert.match(page, /<style>[\s\S]*?\.grid/);
 assert.match(page, /<script>[\s\S]*?function init/);
 assert.doesNotMatch(page, /href="style.css"|src="script.js"/);
 assert.equal(db.prepare("PRAGMA foreign_key_list(tasks)").get().table, "users");
+
