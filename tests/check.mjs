@@ -24,7 +24,7 @@ const DB = {
     items.forEach((i) => i.run());
   },
 };
-import w from "./dist/server/index.js";
+import w from "../dist/server/index.js";
 import assert from "node:assert/strict";
 let cookie = "";
 async function run(action, f = {}, status = 200) {
@@ -73,3 +73,8 @@ await run("move", { id: 2, status: 2, version: 1 });
 assert.equal((await run("read")).tasks[0].status, 2);
 console.log("passed");
 
+const page = await (await w.fetch(new Request("https://test/"), { DB })).text();
+assert.match(page, /<style>[\s\S]*?\.grid/);
+assert.match(page, /<script>[\s\S]*?function init/);
+assert.doesNotMatch(page, /href="style.css"|src="script.js"/);
+assert.equal(db.prepare("PRAGMA foreign_key_list(tasks)").get().table, "users");

@@ -1,3 +1,4 @@
+// build.mjs додає PAGE з frontend/ та SCHEMA з database/schema.sql.
 const enc = (s) => new TextEncoder().encode(s);
 const hex = (a) =>
   Array.from(new Uint8Array(a), (x) => x.toString(16).padStart(2, "0")).join(
@@ -48,14 +49,7 @@ export default {
       return fail();
     try {
       if (!ready) {
-        await DB.batch(
-          [
-            "CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT UNIQUE,salt TEXT,pw TEXT)",
-            "CREATE TABLE IF NOT EXISTS sessions(key TEXT PRIMARY KEY, uid INTEGER, expiry INTEGER)",
-            "CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY,n INTEGER,expiry INTEGER)",
-            "CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,body TEXT,owner INTEGER REFERENCES users(id),due TEXT,priority INTEGER,status INTEGER,version INTEGER DEFAULT 1)",
-          ].map((s) => DB.prepare(s)),
-        );
+        await DB.batch(SCHEMA.map((sql) => DB.prepare(sql)));
         ready = true;
       }
       const q = (s, ...args) =>

@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { pbkdf2Sync, randomUUID } from "node:crypto";
-import w from "./worker.mjs";
+import w from "./dist/server/index.js";
 import { DatabaseSync } from "node:sqlite";
 const db = new DatabaseSync(":memory:");
 const DB = {
@@ -71,8 +71,17 @@ createServer(async (req, res) => {
       res.writeHead(403).end();
       return;
     }
+    if (req.method === "GET" && ["/style.css", "/script.js"].includes(req.url)) {
+      const type = req.url === "/style.css" ? "text/css" : "text/javascript";
+      res.writeHead(200, {
+        "Content-Type": type + "; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      res.end(readFileSync("frontend" + req.url));
+      return;
+    }
     if (req.method === "GET" && req.url === "/") {
-      const page = readFileSync("index.html", "utf8");
+      const page = readFileSync("frontend/index.html", "utf8");
       res.writeHead(200, {
         "Content-Type": "text/html;charset=utf-8",
         "Cache-Control": "no-store",

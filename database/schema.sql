@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY,
+  name TEXT UNIQUE,
+  salt TEXT,
+  pw TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  key TEXT PRIMARY KEY,
+  uid INTEGER,
+  expiry INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS attempts (
+  key TEXT PRIMARY KEY,
+  n INTEGER,
+  expiry INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT,
+  body TEXT,
+  owner INTEGER REFERENCES users(id),
+  due TEXT,
+  priority INTEGER,
+  status INTEGER,
+  version INTEGER DEFAULT 1
+);
