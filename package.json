@@ -1,1 +1,2 @@
 {"name":"kolo-space-7q42","version":"1.0.0","type":"module","private":true,"scripts":{"start":"node preview.mjs","test":"node --test check.mjs","build":"node build.mjs","deploy":"npm run build && wrangler deploy"},"devDependencies":{"wrangler":"^4.173.1"}}
+
