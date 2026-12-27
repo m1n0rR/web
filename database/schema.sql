@@ -27,3 +27,4 @@ CREATE TABLE IF NOT EXISTS tasks (
   status INTEGER,
   version INTEGER DEFAULT 1
 );
+
