@@ -33,3 +33,4 @@ fs.writeFileSync(
   `const PAGE = ${JSON.stringify(page)};\nconst SCHEMA = ${JSON.stringify(schema)};\n` +
     read("backend/worker.mjs"),
 );
+
