@@ -122,3 +122,4 @@ init().catch(() => {
   $("app").innerHTML =
     '<main>Не вдалося завантажити дошку. <button onclick="location.reload()">Повторити</button></main>';
 });
+
